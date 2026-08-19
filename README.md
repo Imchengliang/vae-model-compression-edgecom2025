@@ -1,0 +1,143 @@
+# VAE-Based Model Compression for Edge Intelligence
+
+[![Paper: IEEE EdgeCom 2025](https://img.shields.io/badge/Paper-IEEE%20EdgeCom%202025-00629B)](https://ieeexplore.ieee.org/document/10746588)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Official PyTorch implementation of the paper **"Enabling Edge Intelligence through Variational Autoencoder-Based Model Compression"** (IEEE EdgeCom 2025).
+
+## Overview
+
+This paper proposes a **generative approach to model compression** using Variational Autoencoders (VAEs). Unlike traditional static methods (pruning, quantization, knowledge distillation), our method frames compression as a learning problem: a VAE encoder maps neural network parameters into a compact latent space, and a decoder reconstructs full-precision parameters on-demand.
+
+```
+            ┌──────────┐    latent vector z    ┌──────────┐
+  模型参数 → │ Encoder  │ ──── (64-dim) ─────→ │ Decoder  │ → 重建参数
+ (flattened) └──────────┘                      └──────────┘
+   (2048-dim chunks)                              (2048-dim chunks)
+```
+
+**Key results** on MNIST with 30× compression (chunk 2048 → latent 64):
+
+| Model | Original Accuracy | Reconstructed Accuracy | Parameters |
+|-------|------------------|----------------------|------------|
+| FNN   | 98%              | 97%                  | 185,300    |
+| CNN   | 98%              | 97%                  | 122,270    |
+| RNN   | 90%              | 89%                  | 54,538     |
+| LSTM  | 98%              | 98%                  | 214,282    |
+
+## Paper
+
+**Enabling Edge Intelligence through Variational Autoencoder-Based Model Compression**
+<br>
+Liang Cheng, Peiyuan Guan, Amir Taherkordi, Dapeng Lan
+<br>
+*IEEE 11th International Conference on Edge Computing and Scalable Cloud (EdgeCom), 2025*
+<br>
+**DOI**: [10.1109/EdgeCom66327.2025.00031](https://doi.org/10.1109/EdgeCom66327.2025.00031)
+
+### Abstract
+Deploying deep neural networks on resource-constrained edge devices remains a major challenge due to their high memory, storage, and computational demands. This paper introduces a model compression method based on Variational Autoencoders (VAEs) to enable efficient storage and transmission of neural networks in edge computing environments. Unlike traditional compression techniques such as pruning and quantization, the proposed approach leverages the latent space learned by VAEs to represent model parameters in a compact form, which can later be reconstructed with minimal accuracy loss. We evaluate this method on four fundamental architectures—FNN, CNN, RNN, and LSTM—trained on the MNIST dataset. Experimental results demonstrate up to a 30× reduction in model size with less than 1% accuracy degradation, outperforming many existing compression strategies.
+
+## Repository Structure
+
+```
+vae-model-compression-edgecom2025/
+├── notebooks/
+│   ├── vae_compression.ipynb    # Main: VAE compression pipeline (all 4 architectures)
+│   ├── train_fnn.ipynb          # Train FNN baseline on MNIST
+│   ├── train_cnn.ipynb          # Train CNN baseline on MNIST
+│   └── train_rnn.ipynb          # Train RNN baseline on MNIST
+├── models/
+│   ├── base_models/             # Pre-trained MNIST models (FNN, CNN, RNN, LSTM)
+│   └── vae_compressors/         # Trained VAE compressors (latent=64, chunk=2048)
+├── data/                        # MNIST dataset (auto-downloaded)
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.8+
+- PyTorch 1.12+
+- NumPy, Matplotlib, torchvision
+
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+### Usage
+
+1. **Train a base model** (optional — pre-trained models are provided in `models/base_models/`):
+   ```
+   notebooks/train_fnn.ipynb    # for FNN
+   notebooks/train_cnn.ipynb    # for CNN
+   notebooks/train_rnn.ipynb    # for RNN
+   ```
+   For LSTM training, use the LSTM cell in `vae_compression.ipynb`.
+
+2. **Run VAE compression**:
+   Open `notebooks/vae_compression.ipynb` and follow the pipeline:
+   - Load a pre-trained model (FNN/CNN/RNN/LSTM)
+   - Generate synthetic parameter variations via noise injection
+   - Chunk parameters into 2048-dim segments
+   - Train VAE encoder-decoder
+   - Reconstruct parameters and evaluate accuracy
+
+3. **Use pre-trained VAE compressors**:
+   Pre-trained VAE models for all 4 architectures are available in `models/vae_compressors/`:
+   - `VAE_FNN_100_500_2048_64.pth` — 100 samples, 500 epochs, chunk=2048, latent=64
+   - `VAE_CNN_100_500_2048_64.pth`
+   - `VAE_RNN_100_500_2048_64.pth`
+   - `VAE_LSTM_100_500_2048_64.pth`
+
+## Method
+
+### Pipeline
+
+1. **Parameter Flattening & Chunking**: Model parameters are flattened into a 1D vector and split into fixed-size chunks (2048-dim) with zero-padding for the last chunk. This mirrors edge device memory constraints.
+
+2. **Data Augmentation**: 80 training + 20 validation variations are generated by injecting Gaussian noise (σ=0.01) into the true parameters. The original parameters are reserved for testing.
+
+3. **VAE Architecture**:
+   - **Encoder**: 4 fully-connected layers (2048 → 1024 → 512 → 512 → latent)
+   - **Decoder**: 4 fully-connected layers (latent → 512 → 512 → 1024 → 2048)
+   - Standard VAE objective: ELBO = reconstruction loss (MSE) − KL divergence
+
+4. **Training**: Adam optimizer, 500 epochs with early stopping (patience=200), KL weight annealing over first 100 epochs.
+
+### Why VAE Compression?
+
+| Feature | Pruning | Quantization | VAE (Ours) |
+|---------|---------|-------------|------------|
+| Static compressed model | ✓ | ✓ | ✗ |
+| On-demand decompression | ✗ | ✗ | ✓ |
+| Continuous latent space | ✗ | ✗ | ✓ |
+| Typical compression rate | 5–10× | 4–20× | **30×+** |
+| Accuracy loss at limit | High | High | **<1%** |
+
+## Citation
+
+If you find this work useful, please cite:
+
+```bibtex
+@inproceedings{cheng2025enabling,
+  title={Enabling Edge Intelligence through Variational Autoencoder-Based Model Compression},
+  author={Cheng, Liang and Guan, Peiyuan and Taherkordi, Amir and Lan, Dapeng},
+  booktitle={2025 IEEE 11th International Conference on Edge Computing and Scalable Cloud (EdgeCom)},
+  pages={144--149},
+  year={2025},
+  doi={10.1109/EdgeCom66327.2025.00031}
+}
+```
+
+## Acknowledgments
+
+This work was supported by the Norwegian Research Council under Grant 322473 (AirQMan project) and Grant 336617 (REWARD project). This work was also partly supported by the Research Program of the Liaoning Liaohe Laboratory under Grant LLL23ZZ-02-01.
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.

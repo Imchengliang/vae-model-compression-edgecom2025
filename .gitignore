@@ -1,0 +1,33 @@
+# Dataset (auto-downloaded by torchvision)
+data/
+data1/
+
+# Not model checkpoints — only exclude intermediate training outputs
+# (pre-trained base models and VAE compressors are tracked)
+*.pth.tar
+best.pth.tar
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+.codegpt/
