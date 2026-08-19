@@ -1,6 +1,6 @@
 # VAE-Based Model Compression for Edge Intelligence
 
-[![Paper: IEEE EdgeCom 2025](https://img.shields.io/badge/Paper-IEEE%20EdgeCom%202025-00629B)](https://ieeexplore.ieee.org/document/10746588)
+[![Paper: IEEE EdgeCom 2025](https://img.shields.io/badge/Paper-IEEE%20EdgeCom%202025-00629B)](https://ieeexplore.ieee.org/abstract/document/11344093)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Official PyTorch implementation of the paper **"Enabling Edge Intelligence through Variational Autoencoder-Based Model Compression"** (IEEE EdgeCom 2025).
@@ -11,7 +11,7 @@ This paper proposes a **generative approach to model compression** using Variati
 
 ```
             ┌──────────┐    latent vector z    ┌──────────┐
-  模型参数 → │ Encoder  │ ──── (64-dim) ─────→ │ Decoder  │ → 重建参数
+ Parameters → │ Encoder  │ ──── (64-dim) ─────→ │ Decoder  │ → Reconstructed params
  (flattened) └──────────┘                      └──────────┘
    (2048-dim chunks)                              (2048-dim chunks)
 ```
